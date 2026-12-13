@@ -10,7 +10,7 @@ def features_from_bgr(img):
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-    # 1) Warna: histogram HSV (16 bin per kanal) + mean & std
+    # 1) Warna: histogram HSV (16 bin per kanal) + mean & std 
     rng = [(0, 180), (0, 256), (0, 256)]
     color = []
     for ch in range(3):

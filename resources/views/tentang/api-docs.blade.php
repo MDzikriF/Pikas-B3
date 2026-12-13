@@ -114,7 +114,7 @@
                 <span class="endpoint-path">/api/detect</span>
             </div>
             <p style="font-size:.92rem;color:var(--slate-600)">
-                Menerima unggahan gambar (`multipart/form-data`), meneruskannya ke layanan AI Hybrid (`YOLO11n + SSD-MobileNetV4 + Hybrid Stacking`), menyimpan hasil ke database riwayat, dan mengembalikan JSON.
+                Menerima unggahan gambar (`multipart/form-data`), meneruskannya ke layanan AI Hybrid (`YOLO11n + SSD-MobileNetV4 + KNN-ResNet50`), menyimpan hasil ke database riwayat, dan mengembalikan JSON.
             </p>
 
             <table class="param-table">
@@ -150,7 +150,7 @@
       "category": "B3",
       "confidence": 0.8924,
       "bbox": [120, 48, 410, 390],
-      "sources": ["hybrid_rf", "yolo11", "ssd_mobilenetv4"]
+      "sources": ["knn_resnet50", "yolo11", "ssd_mobilenetv4"]
     }
   ]
 }</pre>

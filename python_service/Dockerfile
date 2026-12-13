@@ -7,6 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     YOLO_CONFIG_DIR=/tmp/ultralytics \
     MPLCONFIGDIR=/tmp/matplotlib \
     HF_HOME=/tmp/huggingface \
+    TORCH_HOME=/home/user/.cache/torch \
     PORT=7860
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -22,11 +23,12 @@ RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt
 
-COPY --chown=user:user app.py fitur.py ./
-COPY --chown=user:user models/ ./models/
+RUN mkdir -p /tmp/ultralytics /tmp/matplotlib /tmp/huggingface /home/user/.cache/torch \
+    && python -c "from torchvision import models; models.resnet50(weights=models.ResNet50_Weights.DEFAULT)" \
+    && chown -R user:user /tmp/ultralytics /tmp/matplotlib /tmp/huggingface /home/user/.cache
 
-RUN mkdir -p /tmp/ultralytics /tmp/matplotlib /tmp/huggingface \
-    && chown -R user:user /tmp/ultralytics /tmp/matplotlib /tmp/huggingface
+COPY --chown=user:user app.py knn_verifier.py ./
+COPY --chown=user:user models/yolo11n_best.pt models/best_waste_ssd.pt models/knn_b3.joblib models/knn_b3_meta.json ./models/
 
 USER user
 EXPOSE 7860

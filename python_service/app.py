@@ -1,4 +1,5 @@
 import io
+import logging
 import os
 import tempfile
 import threading
@@ -13,7 +14,6 @@ os.environ.setdefault("YOLO_CONFIG_DIR", os.path.join(tempfile.gettempdir(), "ul
 os.makedirs(os.environ["YOLO_CONFIG_DIR"], exist_ok=True)
 
 import cv2
-import joblib
 import numpy as np
 import timm
 import torch
@@ -28,9 +28,10 @@ from torchvision.models.detection.anchor_utils import DefaultBoxGenerator
 from torchvision.models.detection.ssd import SSD
 from ultralytics import YOLO
 
-from fitur import features_from_bgr
+from knn_verifier import KNNResNetVerifier, to_rgb_white_bg
 
 warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
+logger = logging.getLogger("pikas_b3.ai")
 
 # --- Konfigurasi Path & Parameter Model ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -38,22 +39,21 @@ MODELS_DIR = os.path.join(BASE_DIR, "models")
 
 YOLO11_PATH = os.path.join(MODELS_DIR, "yolo11n_best.pt")
 SSD_PATH = os.path.join(MODELS_DIR, "best_waste_ssd.pt")
-HYBRID_JOBLIB_PATH = os.path.join(MODELS_DIR, "model_hybrid_b3.joblib")
+KNN_JOBLIB_PATH = os.path.join(MODELS_DIR, "knn_b3.joblib")
 
 YOLO_CONF_THRESHOLD = 0.25
 YOLO_FAST_CONF_THRESHOLD = 0.16
 SSD_IMG_SIZE = 320
 SSD_CONF_THRESHOLD = 0.35
-SSD_FAST_CONF_THRESHOLD = 0.30
 SSD_ID2NAME = {0: "no-detection", 1: "B3", 2: "Non-B3"}
 
 WBF_IOU_THRESHOLD = 0.45
 FINAL_NMS_IOU_THRESHOLD = 0.55
 
-# Bobot Weighted Voting untuk mode hybrid (prioritaskan akurasi detektor objek + dukungan verifier RF)
+# Bobot Weighted Voting untuk mode hybrid: YOLO11n (0.50) + SSD-MobileNetV4 (0.25) + KNN-ResNet50 (0.25)
 WEIGHT_YOLO = 0.50
 WEIGHT_SSD = 0.25
-WEIGHT_RF = 0.25
+WEIGHT_KNN = 0.25
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -62,8 +62,9 @@ _warmed_up = False
 model_yolo = None
 model_ssd = None
 ssd_class_names = ["B3", "Non-B3"]
-model_hybrid = None
-hybrid_classes = ["B3", "Non-B3"]
+knn_verifier: Optional[KNNResNetVerifier] = None
+_knn_load_attempted = False
+_knn_load_error: Optional[str] = None
 
 
 class SSDMobileNetV4Backbone(nn.Module):
@@ -176,18 +177,23 @@ def _warmup_models():
         dummy_pil = Image.fromarray(dummy_rgb)
         _run_yolo11(dummy_rgb, 640, 360, conf_thresh=YOLO_FAST_CONF_THRESHOLD)
         _run_ssd_mobilenetv4(dummy_pil, 640, 360, conf_thresh=SSD_CONF_THRESHOLD)
-        _classify_crop_hybrid(np.zeros((64, 64, 3), dtype=np.uint8))
+        if knn_verifier is not None:
+            knn_verifier.warmup()
         _warmed_up = True
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Warmup model mengalami kendala non-fatal: %s", exc)
 
 
 def get_models():
-    """Muat ketiga model AI secara aman (singleton thread-safe)."""
-    global model_yolo, model_ssd, ssd_class_names, model_hybrid, hybrid_classes
+    """Muat ketiga model AI secara aman (singleton thread-safe).
 
-    if model_yolo is not None and model_ssd is not None and model_hybrid is not None:
-        return model_yolo, model_ssd, model_hybrid
+    Jika `knn_b3.joblib` gagal dimuat, layanan tetap aktif dengan fallback
+    menggunakan YOLO11n + SSD-MobileNetV4 disertai log peringatan.
+    """
+    global model_yolo, model_ssd, ssd_class_names, knn_verifier, _knn_load_attempted, _knn_load_error
+
+    if model_yolo is not None and model_ssd is not None and _knn_load_attempted:
+        return model_yolo, model_ssd, knn_verifier
 
     with _model_lock:
         try:
@@ -200,23 +206,27 @@ def get_models():
                 if not os.path.exists(SSD_PATH):
                     raise FileNotFoundError(f"Model SSD-MobileNetV4 tidak ditemukan: {SSD_PATH}")
                 model_ssd, ssd_class_names = _create_ssd_mobilenetv4(SSD_PATH)
-
-            if model_hybrid is None:
-                if not os.path.exists(HYBRID_JOBLIB_PATH):
-                    raise FileNotFoundError(f"Model Hybrid Joblib tidak ditemukan: {HYBRID_JOBLIB_PATH}")
-                bundle = joblib.load(HYBRID_JOBLIB_PATH)
-                if isinstance(bundle, dict):
-                    model_hybrid = bundle["model"]
-                    hybrid_classes = [_normalize_category(c) for c in bundle.get("classes", ["B3", "Non-B3"])]
-                else:
-                    model_hybrid = bundle
-                    hybrid_classes = ["B3", "Non-B3"]
-
-            _warmup_models()
         except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"Gagal memuat model AI: {exc}") from exc
+            raise HTTPException(status_code=500, detail=f"Gagal memuat model detektor AI: {exc}") from exc
 
-    return model_yolo, model_ssd, model_hybrid
+        if not _knn_load_attempted:
+            _knn_load_attempted = True
+            try:
+                knn_verifier = KNNResNetVerifier(KNN_JOBLIB_PATH, device=DEVICE)
+                _knn_load_error = None
+            except Exception as exc:
+                knn_verifier = None
+                _knn_load_error = str(exc)
+                logger.warning(
+                    "Verifikator KNN-ResNet50 (%s) gagal dimuat: %s. "
+                    "Mode hybrid akan berjalan dengan fallback YOLO11n + SSD-MobileNetV4.",
+                    KNN_JOBLIB_PATH,
+                    exc,
+                )
+
+        _warmup_models()
+
+    return model_yolo, model_ssd, knn_verifier
 
 
 @asynccontextmanager
@@ -227,7 +237,10 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Pikas B3 Smart Hybrid AI API",
-    description="Layanan deteksi sampah B3 & Non-B3 berbasis YOLO11n, SSD-MobileNetV4, dan Hybrid Random Forest.",
+    description=(
+        "Layanan deteksi sampah B3 & Non-B3 berbasis YOLO11n, SSD-MobileNetV4, "
+        "dan Verifikator KNN-ResNet50 (ResNet50 + PCA128 + KNN)."
+    ),
     lifespan=lifespan,
 )
 
@@ -371,16 +384,6 @@ def det_dict_or_none(cand: dict, source_name: str) -> Optional[dict]:
     return cand if cand["source"] == source_name else None
 
 
-def _classify_crop_hybrid(crop_bgr: np.ndarray) -> tuple[float, float]:
-    """Ekstrak 400 fitur HSV+GLCM+LBP+HOG dan prediksi probabilitas (B3, Non-B3)."""
-    feats = features_from_bgr(crop_bgr).reshape(1, -1)
-    proba = model_hybrid.predict_proba(feats)[0]
-
-    b3_idx = hybrid_classes.index("B3") if "B3" in hybrid_classes else 0
-    nonb3_idx = hybrid_classes.index("Non-B3") if "Non-B3" in hybrid_classes else 1
-    return float(proba[b3_idx]), float(proba[nonb3_idx])
-
-
 def _apply_final_nms(detections: list[dict], iou_thresh: float = FINAL_NMS_IOU_THRESHOLD) -> list[dict]:
     if len(detections) <= 1:
         return detections
@@ -392,65 +395,23 @@ def _apply_final_nms(detections: list[dict], iou_thresh: float = FINAL_NMS_IOU_T
     return kept
 
 
-def _run_fast_pipeline(pil_img: Image.Image, img_rgb: np.ndarray, width: int, height: int) -> list[dict]:
-    """Pipeline cepat untuk kamera live: utamakan YOLO11n (conf sensitif), fallback ke SSD+RF jika kosong."""
+def _run_fast_pipeline(img_rgb: np.ndarray, width: int, height: int) -> list[dict]:
+    """Pipeline cepat untuk kamera live: hanya menggunakan YOLO11n agar real-time tetap ringan."""
     raw_dets = _run_yolo11(img_rgb, width, height, conf_thresh=YOLO_FAST_CONF_THRESHOLD)
-    if raw_dets:
-        return [
-            {
-                "label": _format_display_label(d["category"]),
-                "category": d["category"],
-                "confidence": round(max(0.0, min(1.0, float(d["confidence"]))), 4),
-                "bbox": d["bbox"],
-                "sources": ["yolo11"],
-            }
-            for d in raw_dets
-        ]
-
-    # Fallback ringan bila YOLO11n tidak menangkap objek transparan/blur di webcam
-    ssd_dets = _run_ssd_mobilenetv4(pil_img, width, height, conf_thresh=SSD_FAST_CONF_THRESHOLD)
-    total_area = max(1.0, float(width * height))
-    img_bgr = None
-    fallback_results = []
-
-    for d in ssd_dets:
-        x1, y1, x2, y2 = d["bbox"]
-        area_ratio = ((x2 - x1) * (y2 - y1)) / total_area
-        # Abaikan kotak raksasa latar ruangan dari anchor 1x1 yang tidak yakin
-        if area_ratio > 0.52 and d["confidence"] < 0.65:
-            continue
-
-        if img_bgr is None:
-            img_bgr = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR)
-        crop_bgr = img_bgr[y1:y2, x1:x2]
-        if crop_bgr.size == 0:
-            continue
-
-        p_rf_b3, p_rf_nonb3 = _classify_crop_hybrid(crop_bgr)
-        p_s = max(0.0, min(1.0, float(d["confidence"])))
-        score_b3 = 0.35 * (p_s if d["category"] == "B3" else (1.0 - p_s)) + 0.65 * p_rf_b3
-        score_nonb3 = 0.35 * (p_s if d["category"] == "Non-B3" else (1.0 - p_s)) + 0.65 * p_rf_nonb3
-        total_score = score_b3 + score_nonb3
-
-        if score_b3 >= score_nonb3:
-            category = "B3"
-            confidence = score_b3 / total_score if total_score > 0 else 0.5
-        else:
-            category = "Non-B3"
-            confidence = score_nonb3 / total_score if total_score > 0 else 0.5
-
-        fallback_results.append({
-            "label": _format_display_label(category),
-            "category": category,
-            "confidence": round(max(0.0, min(1.0, float(confidence))), 4),
-            "bbox": d["bbox"],
-            "sources": ["ssd_mobilenetv4", "hybrid_rf"],
-        })
-
-    return _apply_final_nms(fallback_results)
+    return [
+        {
+            "label": str(_format_display_label(d["category"])),
+            "category": str(d["category"]),
+            "confidence": float(round(max(0.0, min(1.0, float(d["confidence"]))), 4)),
+            "bbox": [int(v) for v in d["bbox"]],
+            "sources": ["yolo11"],
+        }
+        for d in raw_dets
+    ]
 
 
 def _run_hybrid_pipeline(pil_img: Image.Image, img_rgb: np.ndarray, width: int, height: int) -> list[dict]:
+    """Pipeline teliti: YOLO11n + SSD-MobileNetV4 -> WBF -> Batch TTA KNN-ResNet50 -> Weighted Voting -> NMS."""
     yolo_dets = _run_yolo11(img_rgb, width, height)
     ssd_dets = _run_ssd_mobilenetv4(pil_img, width, height)
 
@@ -459,22 +420,44 @@ def _run_hybrid_pipeline(pil_img: Image.Image, img_rgb: np.ndarray, width: int, 
         return []
 
     img_bgr = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR)
-    results = []
-
+    valid_entries: list[tuple[dict, list[int], np.ndarray]] = []
     for cl in clusters:
         bbox = _clamp_bbox(cl["fused_box"], width, height)
         crop_bgr = img_bgr[bbox[1]:bbox[3], bbox[0]:bbox[2]]
         if crop_bgr.size == 0:
             continue
+        valid_entries.append((cl, bbox, crop_bgr))
 
-        p_rf_b3, p_rf_nonb3 = _classify_crop_hybrid(crop_bgr)
+    if not valid_entries:
+        return []
 
-        score_b3 = WEIGHT_RF * p_rf_b3
-        score_nonb3 = WEIGHT_RF * p_rf_nonb3
-        sources = ["hybrid_rf"]
+    knn_preds: Optional[list[dict]] = None
+    if knn_verifier is not None:
+        try:
+            crops_bgr = [entry[2] for entry in valid_entries]
+            knn_preds = knn_verifier.predict_crops(crops_bgr)
+        except Exception as exc:
+            logger.warning(
+                "Inferensi verifikator KNN-ResNet50 gagal (%s). Melanjutkan dengan YOLO11n + SSD-MobileNetV4.",
+                exc,
+            )
+            knn_preds = None
+
+    results: list[dict] = []
+    for idx, (cl, bbox, _crop) in enumerate(valid_entries):
+        score_b3 = 0.0
+        score_nonb3 = 0.0
+        sources: list[str] = []
+
+        if knn_preds is not None:
+            k_pred = knn_preds[idx]
+            # Gunakan skor terkalibrasi terhadap thr_b3 (0.58): p_b3 >= 0.58 -> mendukung B3, < 0.58 -> Non-B3
+            score_b3 += WEIGHT_KNN * float(k_pred["calibrated_b3"])
+            score_nonb3 += WEIGHT_KNN * float(k_pred["calibrated_nonb3"])
+            sources.append("knn_resnet50")
 
         if cl["yolo"] is not None:
-            p_y = 0.60 + 0.40 * max(0.0, min(1.0, cl["yolo"]["confidence"]))
+            p_y = 0.60 + 0.40 * max(0.0, min(1.0, float(cl["yolo"]["confidence"])))
             if cl["yolo"]["category"] == "B3":
                 score_b3 += WEIGHT_YOLO * p_y
                 score_nonb3 += WEIGHT_YOLO * (1.0 - p_y)
@@ -484,7 +467,7 @@ def _run_hybrid_pipeline(pil_img: Image.Image, img_rgb: np.ndarray, width: int, 
             sources.append("yolo11")
 
         if cl["ssd"] is not None:
-            p_s = 0.60 + 0.40 * max(0.0, min(1.0, cl["ssd"]["confidence"]))
+            p_s = 0.60 + 0.40 * max(0.0, min(1.0, float(cl["ssd"]["confidence"])))
             if cl["ssd"]["category"] == "B3":
                 score_b3 += WEIGHT_SSD * p_s
                 score_nonb3 += WEIGHT_SSD * (1.0 - p_s)
@@ -501,12 +484,11 @@ def _run_hybrid_pipeline(pil_img: Image.Image, img_rgb: np.ndarray, width: int, 
             category = "Non-B3"
             confidence = score_nonb3 / total_score if total_score > 0 else 0.5
 
-        confidence = round(max(0.0, min(1.0, float(confidence))), 4)
         results.append({
-            "label": _format_display_label(category),
-            "category": category,
-            "confidence": confidence,
-            "bbox": bbox,
+            "label": str(_format_display_label(category)),
+            "category": str(category),
+            "confidence": float(round(max(0.0, min(1.0, float(confidence))), 4)),
+            "bbox": [int(v) for v in bbox],
             "sources": sources,
         })
 
@@ -518,21 +500,30 @@ def root():
     return {
         "service": "Pikas B3 Smart Hybrid AI API",
         "status": "running",
+        "models": ["YOLO11n", "SSD-MobileNetV4", "KNN-ResNet50 (ResNet50 + PCA128 + KNN)"],
         "endpoints": {"health": "/health", "detect": "/detect"},
     }
 
 
 @app.get("/health")
 def health_check():
+    knn_loaded = knn_verifier is not None
     status_models = {
         "yolo11": model_yolo is not None,
         "ssd_mobilenetv4": model_ssd is not None,
-        "hybrid_classifier": model_hybrid is not None,
+        "knn_resnet50": knn_loaded,
     }
     return {
         "status": "ok",
-        "all_models_loaded": all(status_models.values()),
+        "all_models_loaded": bool(all(status_models.values())),
         "models": status_models,
+        "verifier": {
+            "name": "KNN-ResNet50 (ResNet50 + PCA128 + KNN)",
+            "loaded": bool(knn_loaded),
+            "backbone": str(knn_verifier.backbone_name) if knn_loaded else None,
+            "thr_b3": float(knn_verifier.thr_b3) if knn_loaded else None,
+            "error": _knn_load_error,
+        },
         "device": str(DEVICE),
     }
 
@@ -557,26 +548,27 @@ async def detect(
         raise HTTPException(status_code=400, detail="File gambar kosong.")
 
     try:
-        pil_img = ImageOps.exif_transpose(Image.open(io.BytesIO(contents))).convert("RGB")
+        raw_pil = ImageOps.exif_transpose(Image.open(io.BytesIO(contents)))
+        pil_img = to_rgb_white_bg(raw_pil)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Gagal membaca gambar: {exc}") from exc
 
-    width, height = pil_img.size
+    width, height = int(pil_img.size[0]), int(pil_img.size[1])
     img_rgb = np.array(pil_img)
 
     t0 = time.perf_counter()
     if resolved_mode == "fast":
-        detections = _run_fast_pipeline(pil_img, img_rgb, width, height)
+        detections = _run_fast_pipeline(img_rgb, width, height)
     else:
         detections = _run_hybrid_pipeline(pil_img, img_rgb, width, height)
 
-    inference_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    inference_ms = float(round((time.perf_counter() - t0) * 1000.0, 2))
 
     return {
         "success": True,
-        "mode_used": resolved_mode,
+        "mode_used": str(resolved_mode),
         "inference_ms": inference_ms,
-        "total": len(detections),
+        "total": int(len(detections)),
         "detections": detections,
     }
 
