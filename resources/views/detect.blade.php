@@ -725,6 +725,266 @@
     }
     .btn-lokasi-danger:hover { background: var(--red-700); }
 
+    /* Kartu Dinamis Potensi Daur Ulang & Nilai Jual Pasca-Scan */
+    .value-guide-box {
+        display: none;
+        border-radius: 16px;
+        padding: .95rem 1.05rem;
+        margin-bottom: 1rem;
+    }
+    .value-guide-box.show { display: block; }
+
+    .value-guide-box.b3 {
+        background: #fffbeb;
+        border: 1.5px solid #fcd34d;
+    }
+    .value-guide-box.nonb3 {
+        background: #f0fdf4;
+        border: 1.5px solid #86efac;
+    }
+
+    .value-guide-title {
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: .88rem;
+        margin-bottom: .55rem;
+    }
+    .value-guide-box.b3 .value-guide-title    { color: #92400e; }
+    .value-guide-box.nonb3 .value-guide-title { color: var(--brand-darker); }
+
+    .value-guide-list {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .value-guide-item {
+        font-size: .81rem;
+        line-height: 1.5;
+        color: var(--slate-700);
+        background: rgba(255, 255, 255, .75);
+        border: 1px solid rgba(15, 23, 42, .06);
+        border-radius: 11px;
+        padding: .55rem .7rem;
+    }
+
+    .value-badge {
+        display: inline-block;
+        font-family: var(--font-display);
+        font-size: .71rem;
+        font-weight: 800;
+        padding: .12rem .48rem;
+        border-radius: 999px;
+        margin-right: .35rem;
+        vertical-align: 1px;
+    }
+    .value-badge.sell    { background: #dcfce7; color: #166534; }
+    .value-badge.organic { background: #ecfccb; color: #3f6212; }
+    .value-badge.residu  { background: #f1f5f9; color: #475569; }
+    .value-badge.ewaste  { background: #fef3c7; color: #92400e; }
+    .value-badge.nobuy   { background: #fee2e2; color: #991b1b; }
+
+    .value-tip-note {
+        margin-top: .55rem;
+        font-size: .78rem;
+        line-height: 1.48;
+        color: #166534;
+        display: flex;
+        align-items: flex-start;
+        gap: .4rem;
+    }
+    .value-tip-note i { margin-top: .18rem; flex-shrink: 0; }
+
+    .btn-lokasi-value {
+        margin-top: .7rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        width: 100%;
+        padding: .65rem .9rem;
+        border-radius: var(--radius-md);
+        background: var(--brand-primary);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: .83rem;
+        text-decoration: none;
+        transition: background .2s, transform .15s;
+    }
+    .btn-lokasi-value:hover {
+        background: var(--brand-dark);
+        transform: translateY(-1px);
+    }
+
+    /* Kartu Panduan Spesifik Per Jenis Sampah + Chip Koreksi 1 Klik */
+    .specific-item-box {
+        display: none;
+        border-radius: 16px;
+        padding: 1rem 1.05rem;
+        margin-bottom: 1rem;
+        background: #f8fafc;
+        border: 1.5px solid var(--slate-200);
+    }
+    .specific-item-box.show { display: block; }
+    .specific-item-box.cat-nonb3 {
+        background: #f0fdf4;
+        border-color: #86efac;
+    }
+    .specific-item-box.cat-b3 {
+        background: #fffbeb;
+        border-color: #fcd34d;
+    }
+
+    .specific-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-bottom: .4rem;
+    }
+
+    .specific-kicker {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--slate-600);
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+    .specific-source-tag {
+        font-family: var(--font-display);
+        font-size: .69rem;
+        font-weight: 800;
+        padding: .15rem .52rem;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+    .specific-source-tag.manual {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+
+    .specific-name {
+        font-family: var(--font-display);
+        font-size: .98rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: .45rem;
+    }
+
+    .specific-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .55rem;
+    }
+
+    .specific-value-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .77rem;
+        font-weight: 700;
+        color: #0f172a;
+        background: rgba(255, 255, 255, .88);
+        border: 1px solid rgba(15, 23, 42, .08);
+        border-radius: 9px;
+        padding: .3rem .6rem;
+    }
+
+    .specific-detail-card {
+        background: rgba(255, 255, 255, .82);
+        border: 1px solid rgba(15, 23, 42, .06);
+        border-radius: 12px;
+        padding: .65rem .78rem;
+        font-size: .81rem;
+        line-height: 1.52;
+        color: var(--slate-700);
+    }
+
+    .specific-prep {
+        margin-top: .45rem;
+        padding-top: .45rem;
+        border-top: 1px dashed var(--slate-200);
+        color: #0f172a;
+    }
+
+    .chip-picker-wrap {
+        margin-top: .75rem;
+        padding-top: .65rem;
+        border-top: 1px solid rgba(15, 23, 42, .08);
+    }
+
+    .chip-picker-label {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--slate-600);
+        margin-bottom: .45rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+    }
+
+    .chip-picker-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .38rem;
+    }
+
+    .waste-chip {
+        border: 1px solid var(--slate-300);
+        background: #ffffff;
+        color: var(--slate-700);
+        font-family: var(--font-body);
+        font-size: .75rem;
+        font-weight: 600;
+        padding: .3rem .62rem;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .32rem;
+        transition: all .15s;
+    }
+    .waste-chip:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-dark);
+        background: var(--green-50);
+    }
+    .waste-chip.active {
+        background: var(--brand-dark);
+        border-color: var(--brand-dark);
+        color: #ffffff;
+    }
+    .waste-chip.chip-b3:hover {
+        border-color: #f59e0b;
+        color: #92400e;
+        background: #fef3c7;
+    }
+    .waste-chip.chip-b3.active {
+        background: #b45309;
+        border-color: #b45309;
+        color: #ffffff;
+    }
+
+    .detection-item.clickable {
+        cursor: pointer;
+        transition: transform .15s, box-shadow .15s;
+    }
+    .detection-item.clickable:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+    }
+
     .tip-item {
         display: flex;
         gap: .75rem;
@@ -1158,12 +1418,12 @@
                     </div>
                 </div>
 
-                <!-- Saran Penanganan & Tombol Lokasi Buang Terdekat -->
+                <!-- Saran Penanganan, Daur Ulang & Nilai Jual -->
                 <div class="advice-card">
                     <div class="mint-card-header" style="margin-bottom:.75rem">
                         <div class="mint-card-title">
                             <i class="fas fa-lightbulb" style="color:var(--amber-500)"></i>
-                            <span>Saran Penanganan Aman</span>
+                            <span>Saran Penanganan &amp; Nilai Daur Ulang</span>
                         </div>
                     </div>
 
@@ -1180,6 +1440,65 @@
                         <a href="{{ url('/lokasi?b3=1') }}" class="btn-lokasi-danger">
                             <i class="fas fa-map-marker-alt"></i>
                             <span>Cari Lokasi Buang Terdekat</span>
+                        </a>
+                    </div>
+
+                    <!-- Dinamis: Panduan Spesifik Per Benda (Otomatis ResNet50 + Chip Koreksi 1 Klik) -->
+                    <div class="specific-item-box" id="specificItemBox" aria-live="polite">
+                        <div id="specificItemContent"></div>
+                        <div class="chip-picker-wrap">
+                            <div class="chip-picker-label">
+                                <span id="chipPickerPrompt">Bukan benda ini? Pilih cepat:</span>
+                            </div>
+                            <div class="chip-picker-list" id="wasteChipList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dinamis: Status Daur Ulang & Nilai Ekonomi Sampah B3 -->
+                    <div class="value-guide-box b3" id="b3ValueBox" aria-live="polite">
+                        <div class="value-guide-title">
+                            <i class="fas fa-coins"></i>
+                            <span>Potensi Daur Ulang &amp; Nilai Ekonomi B3</span>
+                        </div>
+                        <div class="value-guide-list">
+                            <div class="value-guide-item">
+                                <span class="value-badge ewaste">Daur Ulang Khusus &bull; Berpotensi Bernilai</span>
+                                <strong>Elektronik (e-Waste):</strong> HP bekas, laptop, charger, kabel tembaga, PCB, &amp; aki bekas mengandung logam berharga. <strong>Jangan dibongkar sendiri</strong> — serahkan ke Drop Box e-Waste, Bank Sampah Induk, atau program <em>trade-in</em> resmi.
+                            </div>
+                            <div class="value-guide-item">
+                                <span class="value-badge nobuy">Tidak Bernilai Jual &bull; Penanganan Khusus</span>
+                                <strong>B3 Kimia &amp; Medis:</strong> Baterai kering, lampu neon/CFL, obat kedaluwarsa, kaleng cat/aerosol, &amp; limbah medis tajam wajib dibungkus aman dan diserahkan gratis ke Drop Box B3 / Pos B3.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dinamis: Potensi Daur Ulang & Nilai Jual Sampah Biasa (Non-B3) -->
+                    <div class="value-guide-box nonb3" id="nonB3ValueBox" aria-live="polite">
+                        <div class="value-guide-title">
+                            <i class="fas fa-hand-holding-usd"></i>
+                            <span>Potensi Daur Ulang &amp; Nilai Jual (Non-B3)</span>
+                        </div>
+                        <div class="value-guide-list">
+                            <div class="value-guide-item">
+                                <span class="value-badge sell">Bernilai Jual</span>
+                                <strong>Setor ke Bank Sampah:</strong> Botol plastik PET bersih (&plusmn;Rp 2.500&ndash;5.000/kg), kardus &amp; kertas kering (&plusmn;Rp 1.500&ndash;3.000/kg), kaleng aluminium/logam (&plusmn;Rp 10.000&ndash;18.000/kg), botol kaca utuh, &amp; minyak jelantah (&plusmn;Rp 4.000&ndash;7.000/L).
+                            </div>
+                            <div class="value-guide-item">
+                                <span class="value-badge organic">Organik</span>
+                                <strong>Bisa Dikompos:</strong> Sisa makanan, daun, &amp; ranting dapat diolah menjadi kompos rumah tangga atau pakan maggot.
+                            </div>
+                            <div class="value-guide-item">
+                                <span class="value-badge residu">Residu &bull; Non-Jual</span>
+                                <strong>Buang ke Tong Residu:</strong> Popok sekali pakai, pembalut, tisu kotor, &amp; kemasan <em>sachet</em> berlapis aman dari bahaya B3, namun tidak dapat didaur ulang.
+                            </div>
+                        </div>
+                        <div class="value-tip-note">
+                            <i class="fas fa-check-circle"></i>
+                            <span><strong>Tips sebelum setor:</strong> Kosongkan isi, bilas ringan, keringkan, dan pipihkan kemasan agar diterima Bank Sampah dengan harga optimal.</span>
+                        </div>
+                        <a href="{{ url('/lokasi') }}" class="btn-lokasi-value">
+                            <i class="fas fa-store-alt"></i>
+                            <span>Cek Bank Sampah &amp; Kurs Harga Terdekat</span>
                         </a>
                     </div>
 
@@ -1888,6 +2207,296 @@ zone.addEventListener('drop', e => {
 });
 
 /* ============================================================
+   KATALOG PANDUAN SPESIFIK PER JENIS SAMPAH (OPSI 3)
+============================================================ */
+const LOKASI_URL    = '{{ url("/lokasi") }}';
+const LOKASI_B3_URL = '{{ url("/lokasi?b3=1") }}';
+
+const WASTE_ITEM_CATALOG = {
+    botol_plastik: {
+        category: 'Non-B3',
+        shortName: 'Botol Plastik',
+        title: 'Botol & Kemasan Plastik',
+        icon: 'fa-wine-bottle',
+        badgeText: 'Bisa Didaur Ulang • Bernilai Jual',
+        badgeClass: 'sell',
+        valueText: '±Rp 2.500 – Rp 5.000 / kg (Bank Sampah)',
+        summary: 'Botol plastik PET dan kemasan plastik bersih (HDPE/PP) termasuk sampah anorganik bernilai ekonomi yang mudah didaur ulang menjadi bijih plastik baru.',
+        prep: 'Kosongkan cairan, bilas ringan, lepaskan label jika memungkinkan, lalu pipihkan botol agar hemat ruang dan diterima dengan harga optimal.',
+        ctaText: 'Cek Bank Sampah & Kurs Harga',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    kardus_kertas: {
+        category: 'Non-B3',
+        shortName: 'Kardus / Kertas',
+        title: 'Kardus & Kertas',
+        icon: 'fa-box-open',
+        badgeText: 'Bisa Didaur Ulang • Bernilai Jual',
+        badgeClass: 'sell',
+        valueText: '±Rp 1.500 – Rp 3.000 / kg (Bank Sampah)',
+        summary: 'Kardus bekas, koran, buku, dan kertas HVS kering bernilai jual di Bank Sampah selama tidak basah atau terkontaminasi minyak makanan.',
+        prep: 'Lipat pipih kardus, lepaskan lakban atau plastik pelapis, lalu simpan di tempat kering sebelum disetor.',
+        ctaText: 'Cek Bank Sampah & Kurs Harga',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    kaleng_logam: {
+        category: 'Non-B3',
+        shortName: 'Kaleng / Logam',
+        title: 'Kaleng & Logam',
+        icon: 'fa-prescription-bottle',
+        badgeText: 'Bisa Didaur Ulang • Nilai Jual Tinggi',
+        badgeClass: 'sell',
+        valueText: '±Rp 10.000 – Rp 18.000 / kg (Aluminium/Logam)',
+        summary: 'Kaleng minuman aluminium, kaleng makanan, dan potongan logam bersih termasuk sampah daur ulang dengan harga beli paling tinggi di Bank Sampah.',
+        prep: 'Bilas sisa minuman atau makanan agar tidak berbau, keringkan, lalu penyokkan kaleng agar ringkas saat dikumpulkan.',
+        ctaText: 'Cek Bank Sampah & Kurs Harga',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    kaca_gelas: {
+        category: 'Non-B3',
+        shortName: 'Botol Kaca',
+        title: 'Botol & Gelas Kaca',
+        icon: 'fa-glass-whiskey',
+        badgeText: 'Bisa Didaur Ulang • Bernilai Jual',
+        badgeClass: 'sell',
+        valueText: '±Rp 500 – Rp 1.500 / kg atau per botol utuh',
+        summary: 'Botol kaca utuh (kecap, sirup, minuman) dan beling bersih dapat didaur ulang berulang kali tanpa menurunkan kualitas material kacanya.',
+        prep: 'Cuci bersih, pisahkan tutup logam/plastik, dan bungkus kardus/koran jika ada pecahan kaca agar aman bagi petugas.',
+        ctaText: 'Cek Bank Sampah & Kurs Harga',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    minyak_jelantah: {
+        category: 'Non-B3',
+        shortName: 'Minyak Jelantah',
+        title: 'Minyak Goreng Bekas (Jelantah)',
+        icon: 'fa-oil-can',
+        badgeText: 'Bisa Didaur Ulang • Bernilai Jual',
+        badgeClass: 'sell',
+        valueText: '±Rp 4.000 – Rp 7.000 / liter (Bank Sampah)',
+        summary: 'Minyak jelantah bernilai jual untuk diolah menjadi biodiesel dan sabun. Jangan dibuang ke saluran air karena menyumbat pipa dan mencemari sungai.',
+        prep: 'Dinginkan minyak, saring ampas makanan, lalu kumpulkan dalam botol atau jeriken plastik tertutup rapat.',
+        ctaText: 'Cek Bank Sampah & Kurs Harga',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    organik: {
+        category: 'Non-B3',
+        shortName: 'Organik',
+        title: 'Sampah Organik & Sisa Makanan',
+        icon: 'fa-leaf',
+        badgeText: 'Daur Ulang Kompos • Non-Jual',
+        badgeClass: 'organic',
+        valueText: 'Diolah menjadi Kompos / Pakan Maggot',
+        summary: 'Sisa makanan, kulit buah, sayur, dan daun termasuk sampah Non-B3 yang aman terurai alami dan sangat baik untuk pupuk kompos.',
+        prep: 'Tiriskan air berlebih, pisahkan dari plastik/kemasan, lalu masukkan ke komposter, lubang biopori, atau tong sampah organik.',
+        ctaText: 'Lihat Lokasi Pengelolaan Sampah',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    popok_residu: {
+        category: 'Non-B3',
+        shortName: 'Popok / Residu',
+        title: 'Popok, Tisu & Sampah Residu',
+        icon: 'fa-trash-alt',
+        badgeText: 'Residu • Tidak Bernilai Jual',
+        badgeClass: 'residu',
+        valueText: 'Rp 0 (Tidak diterima Bank Sampah)',
+        summary: 'Popok bayi sekali pakai rumah tangga, pembalut, tisu kotor, dan kemasan sachet berlapis secara regulasi masuk sampah residu Non-B3 (aman dari bahan kimia B3, namun belum bisa didaur ulang).',
+        prep: 'Untuk popok, buang kotoran ke kloset terlebih dahulu, gulung rapat, bungkus kantong terpisah, lalu buang ke tong sampah residu.',
+        ctaText: 'Lihat Info Lokasi Pengelolaan',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    kain_pakaian: {
+        category: 'Non-B3',
+        shortName: 'Kain / Pakaian',
+        title: 'Kain, Pakaian & Alas Kaki',
+        icon: 'fa-tshirt',
+        badgeText: 'Guna Ulang / Donasi • Terbatas',
+        badgeClass: 'organic',
+        valueText: 'Donasi / Drop Box Tekstil (Sebagian Bank Sampah)',
+        summary: 'Pakaian, kain, atau alas kaki bekas yang masih layak pakai ideal untuk didonasikan; yang rusak berat dapat dimanfaatkan menjadi kain lap atau bahan serat daur ulang.',
+        prep: 'Pastikan dalam kondisi bersih dan kering, pisahkan barang layak pakai untuk donasi dan yang rusak untuk pengumpul tekstil/residu.',
+        ctaText: 'Cek Bank Sampah Terdekat',
+        ctaUrl: LOKASI_URL,
+        ctaClass: 'btn-lokasi-value',
+    },
+    elektronik_ewaste: {
+        category: 'B3',
+        shortName: 'Elektronik / e-Waste',
+        title: 'Elektronik & Gadget Bekas (e-Waste)',
+        icon: 'fa-plug',
+        badgeText: 'Daur Ulang Khusus • Berpotensi Bernilai',
+        badgeClass: 'ewaste',
+        valueText: 'Berpotensi bernilai / tukar poin (e-Waste resmi)',
+        summary: 'HP bekas, laptop, charger, kabel tembaga, dan PCB mengandung logam berharga sekaligus zat beracun (timbal/kadmium) sehingga hanya boleh didaur ulang oleh pengelola berizin.',
+        prep: 'Jangan dibongkar atau dibakar sendiri. Hapus data pribadi, simpan di tempat kering, lalu serahkan ke Drop Box e-Waste DLH DKI, Bank Sampah Induk, atau program trade-in resmi.',
+        ctaText: 'Cari Drop Box B3 / e-Waste Terdekat',
+        ctaUrl: LOKASI_B3_URL,
+        ctaClass: 'btn-lokasi-danger',
+    },
+    baterai_aki: {
+        category: 'B3',
+        shortName: 'Baterai / Aki',
+        title: 'Baterai & Aki Bekas',
+        icon: 'fa-battery-three-quarters',
+        badgeText: 'B3 Berbahaya • Penanganan Khusus',
+        badgeClass: 'nobuy',
+        valueText: 'Rp 0 untuk baterai kering (Aki bekas bisa tukar tambah bengkel resmi)',
+        summary: 'Baterai mengandung logam berat (merkuri, timbal, kadmium, litium) yang mudah bocor, mencemari air tanah, dan berisiko terbakar bila tertekan.',
+        prep: 'Rekatkan selotip pada kutub positif/negatif baterai untuk mencegah korsleting, simpan dalam wadah plastik kering, lalu serahkan ke Drop Box B3.',
+        ctaText: 'Cari Drop Box B3 / Pos B3 Terdekat',
+        ctaUrl: LOKASI_B3_URL,
+        ctaClass: 'btn-lokasi-danger',
+    },
+    lampu_b3: {
+        category: 'B3',
+        shortName: 'Lampu Neon / LED',
+        title: 'Lampu Neon, CFL & LED Bekas',
+        icon: 'fa-lightbulb',
+        badgeText: 'B3 Berbahaya • Tidak Bernilai Jual',
+        badgeClass: 'nobuy',
+        valueText: 'Rp 0 (Serahkan gratis ke Drop Box B3)',
+        summary: 'Lampu neon/TL/CFL mengandung uap merkuri beracun dan lampu LED memiliki komponen elektronik B3 yang berbahaya bila pecah di tempat sampah biasa.',
+        prep: 'Jangan dipecahkan! Bungkus kembali dengan dus aslinya atau koran tebal agar aman sampai ke Drop Box B3 / Pos B3.',
+        ctaText: 'Cari Drop Box B3 / Pos B3 Terdekat',
+        ctaUrl: LOKASI_B3_URL,
+        ctaClass: 'btn-lokasi-danger',
+    },
+    obat_medis: {
+        category: 'B3',
+        shortName: 'Obat / Medis',
+        title: 'Obat Kedaluwarsa & Limbah Medis',
+        icon: 'fa-pills',
+        badgeText: 'B3 Medis • Tidak Bernilai Jual',
+        badgeClass: 'nobuy',
+        valueText: 'Rp 0 (Wajib dimusnahkan fasilitas berizin)',
+        summary: 'Obat kedaluwarsa, jarum suntik, dan benda tajam medis berisiko mencemari air, memicu resistensi antibiotik, serta melukai petugas kebersihan.',
+        prep: 'Lepaskan label identitas obat (jangan dibuang ke toilet/saluran air), isolasi jarum di botol plastik tebal tertutup rapat, lalu serahkan ke Puskesmas/Apotek atau Drop Box B3.',
+        ctaText: 'Cari Drop Box B3 / Pos B3 Terdekat',
+        ctaUrl: LOKASI_B3_URL,
+        ctaClass: 'btn-lokasi-danger',
+    },
+    kimia_oli_aerosol: {
+        category: 'B3',
+        shortName: 'Oli / Cat / Aerosol',
+        title: 'Oli, Cat, Aerosol & Bahan Kimia',
+        icon: 'fa-spray-can',
+        badgeText: 'B3 Kimia • Tidak Bernilai Jual',
+        badgeClass: 'nobuy',
+        valueText: 'Rp 0 (Serahkan ke Pos B3 / Bengkel Berizin)',
+        summary: 'Kemasan oli bekas, kaleng cat, thinner, pestisida, dan kaleng aerosol bertekanan bersifat mudah terbakar, korosif, dan beracun bagi tanah maupun pernapasan.',
+        prep: 'Pastikan wadah tertutup rapat, jangan melubangi atau membakar kaleng aerosol, lalu serahkan utuh ke Pos/TPS B3 (FPSSSB3) atau bengkel resmi untuk oli bekas.',
+        ctaText: 'Cari Pos / Drop Box B3 Terdekat',
+        ctaUrl: LOKASI_B3_URL,
+        ctaClass: 'btn-lokasi-danger',
+    },
+};
+
+const CHIP_KEYS_BY_CAT = {
+    B3: ['elektronik_ewaste', 'baterai_aki', 'lampu_b3', 'obat_medis', 'kimia_oli_aerosol'],
+    'Non-B3': ['botol_plastik', 'kardus_kertas', 'kaleng_logam', 'kaca_gelas', 'minyak_jelantah', 'organik', 'popok_residu', 'kain_pakaian'],
+};
+
+let manualSelectedItemType = null;
+let currentAutoItemType = null;
+let lastHasB3 = false;
+let lastHasNonB3 = false;
+
+function renderSpecificItemGuide({ hasB3, hasNonB3, autoItemType = null, isManual = false }) {
+    const box = document.getElementById('specificItemBox');
+    const content = document.getElementById('specificItemContent');
+    const chipList = document.getElementById('wasteChipList');
+    const promptEl = document.getElementById('chipPickerPrompt');
+    const b3ValueBox = document.getElementById('b3ValueBox');
+    const nonB3ValueBox = document.getElementById('nonB3ValueBox');
+
+    if (!hasB3 && !hasNonB3) {
+        box.classList.remove('show', 'cat-b3', 'cat-nonb3');
+        b3ValueBox.classList.remove('show');
+        nonB3ValueBox.classList.remove('show');
+        return;
+    }
+
+    const activeKey = isManual ? manualSelectedItemType : (manualSelectedItemType || autoItemType);
+    const activeItem = activeKey && WASTE_ITEM_CATALOG[activeKey] ? WASTE_ITEM_CATALOG[activeKey] : null;
+
+    box.classList.add('show');
+    box.classList.remove('cat-b3', 'cat-nonb3');
+
+    if (activeItem) {
+        const isManualActive = Boolean(manualSelectedItemType);
+        box.classList.add(activeItem.category === 'B3' ? 'cat-b3' : 'cat-nonb3');
+        content.innerHTML = `
+            <div class="specific-head">
+                <span class="specific-kicker">
+                    <i class="fas ${activeItem.icon}"></i>
+                    <span>Panduan Spesifik Jenis Sampah</span>
+                </span>
+                <span class="specific-source-tag ${isManualActive ? 'manual' : ''}">
+                    ${isManualActive ? 'Dipilih Manual' : 'Perkiraan Otomatis AI'}
+                </span>
+            </div>
+            <div class="specific-name">${activeItem.title}</div>
+            <div class="specific-meta-row">
+                <span class="value-badge ${activeItem.badgeClass}">${activeItem.badgeText}</span>
+                <span class="specific-value-pill"><i class="fas fa-coins" style="color:#d97706"></i> ${activeItem.valueText}</span>
+            </div>
+            <div class="specific-detail-card">
+                <div>${activeItem.summary}</div>
+                <div class="specific-prep"><strong>Cara Penanganan:</strong> ${activeItem.prep}</div>
+            </div>
+            <a href="${activeItem.ctaUrl}" class="${activeItem.ctaClass}" style="margin-top:.7rem">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>${activeItem.ctaText}</span>
+            </a>
+        `;
+        promptEl.textContent = 'Bukan benda ini? Koreksi cepat dengan 1 klik:';
+
+        // Sembunyikan kartu umum untuk kategori yang sudah dijelaskan spesifik agar ringkas
+        b3ValueBox.classList.toggle('show', hasB3 && activeItem.category !== 'B3');
+        nonB3ValueBox.classList.toggle('show', hasNonB3 && activeItem.category !== 'Non-B3');
+    } else {
+        box.classList.add(hasB3 ? 'cat-b3' : 'cat-nonb3');
+        content.innerHTML = '';
+        promptEl.textContent = 'Pilih jenis sampah yang difoto untuk panduan daur ulang & estimasi nilai jual spesifik:';
+        b3ValueBox.classList.toggle('show', hasB3);
+        nonB3ValueBox.classList.toggle('show', hasNonB3);
+    }
+
+    // Render daftar chip sesuai kategori yang terdeteksi
+    const chipKeys = [];
+    if (hasB3) chipKeys.push(...CHIP_KEYS_BY_CAT.B3);
+    if (hasNonB3) chipKeys.push(...CHIP_KEYS_BY_CAT['Non-B3']);
+
+    chipList.innerHTML = '';
+    chipKeys.forEach(key => {
+        const item = WASTE_ITEM_CATALOG[key];
+        if (!item) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `waste-chip ${item.category === 'B3' ? 'chip-b3' : ''} ${activeKey === key ? 'active' : ''}`;
+        btn.innerHTML = `<i class="fas ${item.icon}"></i><span>${item.shortName}</span>`;
+        btn.addEventListener('click', () => selectManualWasteItem(key));
+        chipList.appendChild(btn);
+    });
+}
+
+function selectManualWasteItem(itemKey) {
+    manualSelectedItemType = itemKey;
+    renderSpecificItemGuide({
+        hasB3: lastHasB3,
+        hasNonB3: lastHasNonB3,
+        autoItemType: currentAutoItemType,
+        isManual: true,
+    });
+}
+
+/* ============================================================
    UPDATE PANEL HASIL & SARAN PENANGANAN
 ============================================================ */
 function updateResultsPanel(detections, modeUsed = null, { isLive = false } = {}) {
@@ -1914,10 +2523,19 @@ function updateResultsPanel(detections, modeUsed = null, { isLive = false } = {}
         if (isLive) hadB3InLive = false;
         empty.style.display = '';
         warningBox.classList.remove('show');
+        lastHasB3 = false;
+        lastHasNonB3 = false;
+        currentAutoItemType = null;
+        if (!isLive) manualSelectedItemType = null;
+        renderSpecificItemGuide({ hasB3: false, hasNonB3: false });
         ['sumB3', 'sumNonB3'].forEach(id => document.getElementById(id).textContent = '0');
         ['barB3', 'barNonB3'].forEach(id => document.getElementById(id).style.width = '0%');
         ['avgConfB3', 'avgConfNonB3'].forEach(id => document.getElementById(id).textContent = '—');
         return;
+    }
+
+    if (!isLive) {
+        manualSelectedItemType = null;
     }
 
     empty.style.display = 'none';
@@ -1929,7 +2547,11 @@ function updateResultsPanel(detections, modeUsed = null, { isLive = false } = {}
         (isB3 ? b3Items : nonB3Items).push(d);
 
         const row = document.createElement('div');
-        row.className = `detection-item ${isB3 ? 'b3' : 'nonb3'}`;
+        row.className = `detection-item ${isB3 ? 'b3' : 'nonb3'}${d.item_type && WASTE_ITEM_CATALOG[d.item_type] ? ' clickable' : ''}`;
+        if (d.item_type && WASTE_ITEM_CATALOG[d.item_type]) {
+            row.title = 'Klik untuk melihat panduan spesifik benda ini';
+            row.addEventListener('click', () => selectManualWasteItem(d.item_type));
+        }
 
         const iconWrap = document.createElement('div');
         iconWrap.className = 'det-icon';
@@ -1944,7 +2566,11 @@ function updateResultsPanel(detections, modeUsed = null, { isLive = false } = {}
 
         const cat = document.createElement('div');
         cat.className = 'det-category';
-        cat.textContent = isB3 ? 'Perlu penanganan khusus' : 'Aman dikelola normal / daur ulang';
+        if (d.item_label) {
+            cat.textContent = `Perkiraan: ${d.item_label}`;
+        } else {
+            cat.textContent = isB3 ? 'Perlu penanganan khusus' : 'Aman dikelola normal / daur ulang';
+        }
 
         info.appendChild(lbl);
         info.appendChild(cat);
@@ -1982,10 +2608,31 @@ function updateResultsPanel(detections, modeUsed = null, { isLive = false } = {}
         warningBox.classList.remove('show');
         if (isLive) hadB3InLive = false;
     }
+
+    // Prioritaskan item spesifik B3 (jika ada) untuk keselamatan, jika tidak ambil item Non-B3 dengan skor tertinggi
+    const pickBestItem = (items) => {
+        const matched = items.filter(d => d.item_type && WASTE_ITEM_CATALOG[d.item_type]);
+        if (!matched.length) return null;
+        matched.sort((a, b) => ((b.item_confidence || 0) * b.confidence) - ((a.item_confidence || 0) * a.confidence));
+        return matched[0].item_type;
+    };
+
+    lastHasB3 = b3Items.length > 0;
+    lastHasNonB3 = nonB3Items.length > 0;
+    currentAutoItemType = pickBestItem(b3Items) || pickBestItem(nonB3Items);
+
+    renderSpecificItemGuide({
+        hasB3: lastHasB3,
+        hasNonB3: lastHasNonB3,
+        autoItemType: currentAutoItemType,
+        isManual: false,
+    });
 }
 
 function clearResults() {
     lastDetections = [];
+    manualSelectedItemType = null;
+    currentAutoItemType = null;
     updateResultsPanel([], null);
     ['detectionCanvas', 'uploadResultCanvas'].forEach(id => {
         const c = document.getElementById(id);

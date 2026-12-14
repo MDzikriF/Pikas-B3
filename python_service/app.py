@@ -484,13 +484,28 @@ def _run_hybrid_pipeline(pil_img: Image.Image, img_rgb: np.ndarray, width: int, 
             category = "Non-B3"
             confidence = score_nonb3 / total_score if total_score > 0 else 0.5
 
-        results.append({
+        item_type: Optional[str] = None
+        item_label: Optional[str] = None
+        item_confidence: Optional[float] = None
+        if knn_preds is not None and knn_verifier is not None:
+            item_type, item_label, item_confidence = knn_verifier.match_item_type(
+                knn_preds[idx].get("imagenet_probs"),
+                category,
+            )
+
+        det_payload = {
             "label": str(_format_display_label(category)),
             "category": str(category),
             "confidence": float(round(max(0.0, min(1.0, float(confidence))), 4)),
             "bbox": [int(v) for v in bbox],
             "sources": sources,
-        })
+        }
+        if item_type is not None:
+            det_payload["item_type"] = str(item_type)
+            det_payload["item_label"] = str(item_label)
+            det_payload["item_confidence"] = float(item_confidence)
+
+        results.append(det_payload)
 
     return _apply_final_nms(results)
 
