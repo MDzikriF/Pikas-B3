@@ -33,6 +33,10 @@ class PythonDetectionService
         try {
             $response = Http::connectTimeout(15)
                 ->timeout($this->timeoutSeconds)
+                ->withHeaders([
+                    'X-Pinggy-No-Screen'          => '1',
+                    'ngrok-skip-browser-warning'  => 'true',
+                ])
                 ->attach('image', file_get_contents($imagePath), basename($imagePath))
                 ->post("{$this->baseUrl}/detect", [
                     'mode' => $resolvedMode,

@@ -2007,6 +2007,9 @@ async function postToEndpoint(url, blob, { saveHistory = true, signal = undefine
     const headers = { 'Accept': 'application/json' };
     if (isLaravel) {
         headers['X-CSRF-TOKEN'] = CSRF_TOKEN;
+    } else {
+        headers['X-Pinggy-No-Screen'] = '1';
+        headers['ngrok-skip-browser-warning'] = 'true';
     }
 
     const res = await fetch(url, {
