@@ -102,4 +102,10 @@ if ($dbConn === false || $dbConn === '' || $dbConn === 'sqlite') {
     $setVercelEnv('QUEUE_CONNECTION', 'sync');
 }
 
+// Pastikan Symfony/Laravel tidak memotong prefix '/api' dari REQUEST_URI
+// karena entrypoint serverless Vercel berada di '/api/index.php'.
+$_SERVER['SCRIPT_NAME']     = '/index.php';
+$_SERVER['PHP_SELF']        = '/index.php';
+$_SERVER['SCRIPT_FILENAME'] = __DIR__ . '/../public/index.php';
+
 require __DIR__ . '/../public/index.php';
