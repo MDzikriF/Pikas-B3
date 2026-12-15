@@ -41,9 +41,7 @@ class HistoryController extends Controller
             'category'   => $detection->category,
             'confidence' => $detection->confidence,
             'bbox'       => $detection->bbox,
-            'image_url'  => $detection->image_path
-                                ? '/storage/' . ltrim($detection->image_path, '/')
-                                : null,
+            'image_url'  => $detection->image_url,
             'created_at' => $detection->created_at->format('d M Y, H:i'),
         ]);
     }
@@ -53,8 +51,8 @@ class HistoryController extends Controller
      */
     public function destroy(Detection $detection)
     {
-        // Hapus file dari storage supaya tidak menumpuk
-        if ($detection->image_path && Storage::disk('public')->exists($detection->image_path)) {
+        // Hapus file dari storage lokal (lewati jika berupa data URI / URL eksternal)
+        if ($this->isLocalStoragePath($detection->image_path) && Storage::disk('public')->exists($detection->image_path)) {
             Storage::disk('public')->delete($detection->image_path);
         }
 
@@ -76,9 +74,9 @@ class HistoryController extends Controller
 
         Detection::truncate();
 
-        // Hapus file satu per satu (bukan deleteDirectory agar folder tetap ada)
+        // Hapus file lokal satu per satu (lewati data URI / URL eksternal)
         foreach ($paths as $path) {
-            if (Storage::disk('public')->exists($path)) {
+            if ($this->isLocalStoragePath($path) && Storage::disk('public')->exists($path)) {
                 Storage::disk('public')->delete($path);
             }
         }
@@ -111,5 +109,16 @@ class HistoryController extends Controller
             'Content-Type'        => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
+    }
+
+    private function isLocalStoragePath(?string $path): bool
+    {
+        if (!$path) {
+            return false;
+        }
+
+        return !str_starts_with($path, 'data:')
+            && !str_starts_with($path, 'http://')
+            && !str_starts_with($path, 'https://');
     }
 }

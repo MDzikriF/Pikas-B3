@@ -4,3 +4,5 @@ __pycache__/
 *.pyo
 .git/
 .DS_Store
+fitur.py
+models/model_hybrid_b3.joblib

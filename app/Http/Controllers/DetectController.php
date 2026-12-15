@@ -43,7 +43,10 @@ class DetectController extends Controller
 
             // 3. Simpan gambar & catatan ke DB hanya bila diminta (non-live capture / upload)
             if ($saveHistory) {
-                $savedPath = $image->store('detections', 'public');
+                $isVercel = ($_ENV['VERCEL'] ?? $_SERVER['VERCEL'] ?? getenv('VERCEL') ?: '') === '1';
+                $savedPath = $isVercel
+                    ? $this->createInlineThumbnail($absPath, (string) $image->getMimeType())
+                    : $image->store('detections', 'public');
 
                 foreach ($detections as $det) {
                     Detection::create([
@@ -83,5 +86,57 @@ class DetectController extends Controller
                 Storage::disk('local')->delete($tmpPath);
             }
         }
+    }
+
+    /**
+     * Buat thumbnail JPEG ringkas (data URI) agar foto riwayat tetap tersimpan permanen
+     * di database saat berjalan pada lingkungan serverless (Vercel) tanpa storage lokal persisten.
+     */
+    private function createInlineThumbnail(string $absPath, string $mimeType = 'image/jpeg'): ?string
+    {
+        $raw = @file_get_contents($absPath);
+        if ($raw === false || $raw === '') {
+            return null;
+        }
+
+        if (function_exists('imagecreatefromstring')) {
+            $src = @imagecreatefromstring($raw);
+            if ($src !== false) {
+                $origW = imagesx($src);
+                $origH = imagesy($src);
+                $maxDim = 360;
+
+                if ($origW > 0 && $origH > 0) {
+                    $scale = min(1.0, $maxDim / max($origW, $origH));
+                    $newW  = max(1, (int) round($origW * $scale));
+                    $newH  = max(1, (int) round($origH * $scale));
+
+                    $dst = imagecreatetruecolor($newW, $newH);
+                    $white = imagecolorallocate($dst, 255, 255, 255);
+                    imagefill($dst, 0, 0, $white);
+                    imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+
+                    ob_start();
+                    imagejpeg($dst, null, 72);
+                    $jpegBytes = ob_get_clean();
+
+                    imagedestroy($dst);
+                    imagedestroy($src);
+
+                    if (is_string($jpegBytes) && $jpegBytes !== '') {
+                        return 'data:image/jpeg;base64,' . base64_encode($jpegBytes);
+                    }
+                } else {
+                    imagedestroy($src);
+                }
+            }
+        }
+
+        if (strlen($raw) <= 220000) {
+            $safeMime = in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true) ? $mimeType : 'image/jpeg';
+            return "data:{$safeMime};base64," . base64_encode($raw);
+        }
+
+        return null;
     }
 }

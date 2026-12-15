@@ -1,0 +1,25 @@
+# Abaikan layanan Python AI (di-deploy terpisah ke Hugging Face Spaces)
+python_service/
+python_service/**
+
+# Abaikan dokumentasi, mockup desain, dan notebook referensi
+docs/
+docs/**
+
+# Abaikan file dev, test, log, dan environment lokal
+tests/
+node_modules/
+.git/
+.github/
+.vscode/
+.env
+.env.*
+!.env.example
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/tmp_frames/*
+storage/app/public/detections/*
+*.log
+*.bak

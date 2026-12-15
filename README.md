@@ -10,7 +10,7 @@
 - **AI Microservice (`python_service/`)**: FastAPI yang memuat 3 model sekaligus:
   1. `python_service/models/yolo11n_best.pt` (YOLO11n — Mode Cepat untuk kamera langsung & detektor utama).
   2. `python_service/models/best_waste_ssd.pt` (SSD-MobileNetV4 — detektor multi-skala 320x320).
-  3. `python_service/models/model_hybrid_b3.joblib` + `python_service/fitur.py` (Hybrid Stacking Classifier — verifikasi fitur HSV + GLCM + LBP + HOG pada Mode Teliti).
+  3. `python_service/models/knn_b3.joblib` + `python_service/knn_verifier.py` (Verifikator ResNet50 + Batch TTA + PCA128 + KNN dengan `thr_b3 = 0.58` & pencocokan jenis benda pada Mode Teliti).
 - **Database**: `SQLite` untuk lokal (`database/database.sqlite`), dan `PostgreSQL` (Supabase / Neon) untuk produksi.
 
 ---
@@ -81,9 +81,9 @@ Buka **`http://127.0.0.1:8000`** di browser. *(Gunakan `127.0.0.1` / `localhost`
 ### 1. Deploy Python AI Service ke Hugging Face Spaces (Docker)
 
 1. Buat Space baru di Hugging Face Spaces dengan SDK **Docker** (blank) dan hardware **CPU basic (16 GB RAM)**.
-2. Unggah seluruh isi folder `python_service/` (minimal `Dockerfile`, `.dockerignore`, `requirements.txt`, `app.py`, `fitur.py`, dan folder `models/` berisi `yolo11n_best.pt`, `best_waste_ssd.pt`, `model_hybrid_b3.joblib`).
+2. Unggah seluruh isi folder `python_service/` yang aktif (`README.md`, `Dockerfile`, `.dockerignore`, `requirements.txt`, `app.py`, `knn_verifier.py`, dan folder `models/` berisi `yolo11n_best.pt`, `best_waste_ssd.pt`, `knn_b3.joblib`, `knn_b3_meta.json`).
    - Pastikan file bobot besar (`.pt`, `.joblib`) diunggah dengan **Git LFS** (`git lfs track "*.pt" "*.joblib"`).
-3. `python_service/Dockerfile` sudah dikonfigurasi untuk berjalan pada port `7860` (`CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]`).
+3. `python_service/Dockerfile` sudah mengunduh bobot `ResNet50_Weights.DEFAULT` saat *build* dan berjalan pada port `7860` (`CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]`).
 4. Setelah status Space menjadi **Running**, uji `https://<username>-<space-name>.hf.space/health` dan salin URL Space tersebut untuk dipakai di Vercel (`PYTHON_AI_URL`).
 
 ### 2. Siapkan Database PostgreSQL di Supabase atau Neon

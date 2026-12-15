@@ -692,7 +692,7 @@
                     @php
                         $isB3 = $det->category === 'B3';
                         $displayName = $isB3 ? 'Sampah Berbahaya (B3)' : 'Sampah Biasa (Non-B3)';
-                        $thumbUrl = $det->image_path ? '/storage/' . ltrim($det->image_path, '/') : null;
+                        $thumbUrl = $det->image_url;
                     @endphp
                     <tr
                         data-category="{{ strtolower($det->category) }}"

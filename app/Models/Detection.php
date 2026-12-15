@@ -23,6 +23,27 @@ class Detection extends Model
     ];
 
     /**
+     * URL gambar siap pakai (mendukung path storage lokal, URL absolut, maupun inline data URI di Vercel).
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        $path = $this->image_path;
+        if (!$path) {
+            return null;
+        }
+
+        if (
+            str_starts_with($path, 'data:')
+            || str_starts_with($path, 'http://')
+            || str_starts_with($path, 'https://')
+        ) {
+            return $path;
+        }
+
+        return '/storage/' . ltrim($path, '/');
+    }
+
+    /**
      * Scope for B3 detections.
      */
     public function scopeB3(Builder $query)
